@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="دفعاتي"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#63443c"/>
+<title>دفعاتي ✨</title>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifestData = {
+  name: "لوحة إدارة الدفعات",
+  short_name: "دفعاتي",
+  description: "إدارة طلبات شي إن والدفعات",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#fcf9f8",
+  theme_color: "#63443c",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%2363443c'/%3E%3Ctext x='96' y='130' text-anchor='middle' font-size='100'%3E✨%3C/text%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%2363443c'/%3E%3Ctext x='256' y='340' text-anchor='middle' font-size='280'%3E✨%3C/text%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+document.addEventListener('DOMContentLoaded', () => {
+  const link = document.createElement('link');
+  link.rel = 'manifest'; link.href = manifestURL;
+  document.head.appendChild(link);
+});
+</script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #63443c;
+    --mid: #8c6254;
+    --light: #b78474;
+    --bg: #fcf9f8;
+    --card: #ffffff;
+    --text: #2d1e1b;
+    --muted: #9a8078;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  html, body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: linear-gradient(135deg, #63443c 0%, #8c6254 50%, #b78474 100%);
+    padding: calc(var(--safe-top) + 20px) 20px 36px;
+    border-radius: 0 0 28px 28px;
+    box-shadow: 0 8px 32px rgba(99,68,60,0.35);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .header h1 { color: #fff; font-size: 18px; font-weight: 900; letter-spacing: 0.5px; }
+  .save-badge {
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+    transition: all 0.3s; background: rgba(255,255,255,0.2); color: #fff;
+    opacity: 0; pointer-events: none;
+  }
+  .save-badge.show { opacity: 1; background: #fff; color: #8c6254; }
+  .header p { color: rgba(255,220,210,0.85); font-size: 12px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .stat-card {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px; padding: 10px 6px; text-align: center;
+    backdrop-filter: blur(8px);
+  }
+  .stat-val { color: #fff; font-weight: 900; font-size: 16px; line-height: 1.2; }
+  .stat-lbl { color: rgba(255,220,210,0.85); font-size: 10px; margin-top: 2px; }
+
+  /* ─── CONTENT ─── */
+  .content { padding: 16px; padding-bottom: calc(var(--safe-bottom) + 80px); }
+
+  /* ─── CUSTOMER CARD ─── */
+  .customer-card {
+    background: var(--card); border-radius: 20px; overflow: hidden;
+    box-shadow: 0 2px 12px rgba(99,68,60,0.08); margin-bottom: 14px;
+    border: 1px solid rgba(183,132,116,0.15);
+    transition: box-shadow 0.2s;
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  }
+  .card-num { color: rgba(255,255,255,0.6); font-weight: 900; font-size: 14px; min-width: 18px; }
+  .name-input {
+    flex: 1; background: rgba(255,255,255,0.15); color: #fff;
+    border: none; border-radius: 10px; padding: 7px 10px;
+    font-family: 'Tajawal', sans-serif; font-size: 15px; font-weight: 700;
+    outline: none; placeholder-color: rgba(255,255,255,0.5);
+  }
+  .name-input::placeholder { color: rgba(255,255,255,0.55); }
+  .total-badge {
+    color: #fff; font-weight: 700; font-size: 13px;
+    background: rgba(255,255,255,0.25); border-radius: 10px; padding: 4px 8px;
+    white-space: nowrap;
+  }
+  .collapse-btn, .del-btn {
+    background: none; border: none; cursor: pointer; padding: 4px;
+    font-size: 16px; color: rgba(255,255,255,0.7); transition: opacity 0.2s;
+    line-height: 1;
+  }
+  .collapse-btn:active, .del-btn:active { opacity: 0.5; transform: scale(0.9); }
+  .del-btn { font-size: 14px; color: rgba(255,255,255,0.45); }
+
+  .card-body { padding: 14px; }
+
+  /* items table */
+  .items-table { border: 1px solid #f0e8e5; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+  .items-head {
+    display: grid; grid-template-columns: 1fr 90px 36px;
+    padding: 8px 12px; background: #faf6f5; border-bottom: 1px solid #f0e8e5;
+    font-size: 11px; font-weight: 700; color: #9a8078;
+  }
+  .item-row {
+    display: grid; grid-template-columns: 1fr 90px 36px; align-items: center;
+    padding: 8px 12px; gap: 8px;
+  }
+  .item-row:nth-child(odd) { background: #fff; }
+  .item-row:nth-child(even) { background: #fdf9f8; }
+  .item-input {
+    background: transparent; border: none; border-bottom: 1.5px solid transparent;
+    font-family: 'Tajawal', sans-serif; font-size: 13px; color: var(--text);
+    padding: 4px 0; outline: none; width: 100%; transition: border-color 0.2s;
+  }
+  .item-input:focus { border-bottom-color: var(--light); }
+  .price-input {
+    background: transparent; border: none; border-bottom: 1.5px solid transparent;
+    font-family: 'Tajawal', sans-serif; font-size: 13px; color: var(--text);
+    padding: 4px 0; outline: none; text-align: center; width: 100%;
+    transition: border-color 0.2s;
+  }
+  .price-input:focus { border-bottom-color: var(--light); }
+  .del-item-btn {
+    background: none; border: none; cursor: pointer; font-size: 15px;
+    color: #d0c4c0; transition: color 0.2s; text-align: center;
+  }
+  .del-item-btn:active { color: #e57373; }
+  .add-item-btn {
+    background: none; border: none; cursor: pointer; font-size: 12px; font-weight: 700;
+    font-family: 'Tajawal', sans-serif; display: flex; align-items: center; gap: 4px;
+    padding: 4px 0; margin-bottom: 14px; transition: opacity 0.2s;
+  }
+  .add-item-btn:active { opacity: 0.6; }
+
+  /* calc grid */
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .calc-box {
+    background: #faf6f5; border-radius: 12px; padding: 10px; text-align: center;
+    border: 1px solid #f0e8e5;
+  }
+  .calc-box.total { grid-column: span 2; border-radius: 14px; padding: 12px; }
+  .calc-lbl { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .calc-val { font-weight: 700; font-size: 13px; color: var(--text); }
+  .calc-val.big { font-size: 20px; font-weight: 900; }
+
+  /* status selects */
+  .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .status-lbl { font-size: 10px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  .status-select {
+    width: 100%; font-family: 'Tajawal', sans-serif; font-size: 12px; font-weight: 600;
+    border: 1.5px solid #e8dedd; border-radius: 12px; padding: 10px 8px;
+    outline: none; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b78474' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: left 10px center;
+    transition: border-color 0.2s, background-color 0.2s;
+    direction: rtl;
+  }
+  .status-select:focus { border-color: var(--light); }
+
+  /* ─── ADD CUSTOMER BUTTON ─── */
+  .add-customer-btn {
+    width: 100%; background: #fff; border: 2px dashed var(--light);
+    color: var(--light); border-radius: 20px; padding: 14px;
+    font-family: 'Tajawal', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; margin-bottom: 20px; transition: all 0.2s;
+  }
+  .add-customer-btn:active { background: #fbf3f0; transform: scale(0.98); }
+
+  /* ─── FINANCE PANEL ─── */
+  .finance-panel {
+    background: #2d1e1b; border-radius: 20px; padding: 18px;
+    border: 1px solid #3d2a25;
+  }
+  .finance-title { color: #e2bcae; font-weight: 700; font-size: 13px; text-align: center; margin-bottom: 16px; letter-spacing: 0.5px; }
+  .total-box {
+    background: #3d2a25; border-radius: 14px; padding: 14px; text-align: center;
+    margin-bottom: 14px; border: 1px solid #4d3630;
+  }
+  .total-box-lbl { color: #e2bcae; font-size: 12px; margin-bottom: 4px; }
+  .total-box-val { color: #fff; font-weight: 900; font-size: 26px; }
+
+  .inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .input-wrap label { color: #9a7a70; font-size: 11px; display: block; margin-bottom: 4px; }
+  .dark-input {
+    width: 100%; background: #1f1412; border: 1.5px solid #4d3630; border-radius: 12px;
+    padding: 10px; color: #fff; font-family: 'Tajawal', sans-serif; font-size: 14px;
+    text-align: center; outline: none; transition: border-color 0.2s;
+  }
+  .dark-input:focus { border-color: var(--light); }
+  .dark-input::placeholder { color: #5a3d38; }
+
+  .net-box {
+    border-radius: 14px; padding: 14px; text-align: center; border: 1px solid;
+  }
+  .net-box.positive { background: #183622; border-color: #2d6a3e; }
+  .net-box.negative { background: #3d1a16; border-color: #7a2e26; }
+  .net-lbl { font-size: 12px; margin-bottom: 4px; }
+  .net-lbl.positive { color: #86efac; }
+  .net-lbl.negative { color: #fca5a5; }
+  .net-val { font-weight: 900; font-size: 26px; }
+  .net-val.positive { color: #4ade80; }
+  .net-val.negative { color: #f87171; }
+
+  .reset-btn {
+    width: 100%; margin-top: 16px; background: none; border: none; cursor: pointer;
+    font-family: 'Tajawal', sans-serif; color: #5a3d38; font-size: 12px; font-weight: 500;
+    padding: 10px; transition: color 0.2s;
+  }
+  .reset-btn:active { color: #e57373; }
+
+  /* ─── INSTALL BANNER ─── */
+  #install-banner {
+    display: none; position: fixed; bottom: calc(var(--safe-bottom) + 12px); left: 12px; right: 12px;
+    background: linear-gradient(135deg, #63443c, #8c6254);
+    border-radius: 18px; padding: 14px 16px; box-shadow: 0 8px 32px rgba(99,68,60,0.4);
+    z-index: 999; align-items: center; gap: 12px; color: #fff;
+  }
+  #install-banner.show { display: flex; }
+  #install-banner .banner-text { flex: 1; }
+  #install-banner .banner-title { font-weight: 800; font-size: 14px; margin-bottom: 2px; }
+  #install-banner .banner-sub { font-size: 11px; opacity: 0.8; }
+  #install-banner .install-btn {
+    background: #fff; color: #8c6254; border: none; border-radius: 10px;
+    padding: 8px 14px; font-family: 'Tajawal', sans-serif; font-weight: 800; font-size: 13px;
+    cursor: pointer; white-space: nowrap;
+  }
+  #install-banner .dismiss-btn {
+    background: none; border: none; color: rgba(255,255,255,0.6); font-size: 18px;
+    cursor: pointer; padding: 4px;
+  }
+
+  /* ─── COLLAPSED BODY ─── */
+  .card-body.hidden { display: none; }
+
+  /* scrollbar hide */
+  ::-webkit-scrollbar { display: none; }
+  * { scrollbar-width: none; }
+
+  /* number input arrows hide */
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header" id="header">
+  <div class="header-row">
+    <h1>✨ لوحة إدارة الدفعات</h1>
+    <span class="save-badge" id="save-badge">✓ تم الحفظ</span>
+  </div>
+  <p>يتم تحديث وحفظ الحسابات تلقائياً</p>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-val" id="s-total">0</div><div class="stat-lbl">إجمالي الزبونات</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-paid">0/0</div><div class="stat-lbl">دافعات العربون</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-done">0/0</div><div class="stat-lbl">مكتملات الاستلام</div></div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+  <div id="customers-list"></div>
+
+  <button class="add-customer-btn" onclick="addCustomer()">+ إضافة زبونة جديدة للدفعة</button>
+
+  <!-- Finance Panel -->
+  <div class="finance-panel">
+    <div class="finance-title">📊 التحليلات المالية والحسابات الداخلية</div>
+    <div class="total-box">
+      <div class="total-box-lbl">المجموع المطلوب تحصيله من الزبونات</div>
+      <div class="total-box-val" id="f-batch-total">0.00 ₪</div>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-wrap">
+        <label>المدفوع لموقع شي إن</label>
+        <input class="dark-input" type="number" id="f-shein" placeholder="0.00" oninput="updateFinance()" />
+      </div>
+      <div class="input-wrap">
+        <label>تكلفة الشحن الكلية</label>
+        <input class="dark-input" type="number" id="f-ship" placeholder="0.00" oninput="updateFinance()" />
+      </div>
+    </div>
+    <div class="net-box positive" id="f-net-box">
+      <div class="net-lbl positive" id="f-net-lbl">صافي أرباحكِ من هذه الدفعة</div>
+      <div class="net-val positive" id="f-net-val">0.00 ₪</div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">🔄 تصفير الواجهة وبدء دفعة جديدة</button>
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <div class="banner-text">
+    <div class="banner-title">📲 ثبّتي التطبيق!</div>
+    <div class="banner-sub">شغّليه بدون إنترنت زي أي تطبيق</div>
+  </div>
+  <button class="install-btn" id="install-btn" onclick="installPWA()">تثبيت</button>
+  <button class="dismiss-btn" onclick="dismissBanner()">✕</button>
+</div>
+
+<script>
+// ─── STATE ───
+const STORAGE_KEY = 'orders-batch-v2';
+const COMMISSION = 0.15;
+let state = { customers: [], shein: '', ship: '' };
+let saveTimer = null;
+let deferredPrompt = null;
+
+// ─── HELPERS ───
+const uid = () => Math.random().toString(36).slice(2, 9);
+const newItem = () => ({ id: uid(), details: '', price: '' });
+const newCustomer = () => ({ id: uid(), name: '', collapsed: false, depositStatus: '', remainingStatus: '', items: [newItem()] });
+
+function calcCustomer(c) {
+  const items = c.items.reduce((s, i) => s + (parseFloat(i.price) || 0), 0);
+  const comm = items * COMMISSION;
+  const total = items + comm;
+  return { items, comm, total, deposit: total * 0.5, remaining: total * 0.5 };
+}
+
+// ─── STORAGE ───
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return null;
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  const badge = document.getElementById('save-badge');
+  badge.classList.add('show');
+  setTimeout(() => badge.classList.remove('show'), 1500);
+}
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveState, 800);
+}
+
+// ─── RENDER ───
+const STATUS_OPTS = {
+  deposit: ['', '✅ تم الدفع Jawwal Pay', '✅ تم الدفع كاش', '⏳ لم يدفع بعد'],
+  remaining: ['', '✅ تم الاستلام كاش', '✅ تم الدفع Jawwal Pay', '⏳ لم يُسلَّم بعد']
+};
+
+const COLORS = ['#b78474','#8c6254','#bc6c84','#486581','#2c6e64','#6b46c1'];
+
+function statusColor(val) {
+  if (val.includes('✅')) return '#e6f4ea';
+  if (val.includes('⏳')) return '#fef3c7';
+  return '#fff5f5';
+}
+
+function renderCustomer(c, idx) {
+  const m = calcCustomer(c);
+  const hasData = m.items > 0;
+  const accent = COLORS[idx % COLORS.length];
+
+  const itemsHTML = c.items.map((item, iIdx) => `
+    <div class="item-row" style="background:${iIdx%2===0?'#fff':'#fdf9f8'}">
+      <input class="item-input" value="${escHtml(item.details)}" placeholder="رابط أو وصف القطعة..."
+        oninput="updateItem('${c.id}','${item.id}','details',this.value)" dir="rtl" />
+      <input class="price-input" value="${escHtml(item.price)}" placeholder="0" type="number"
+        oninput="updateItem('${c.id}','${item.id}','price',this.value)" />
+      <button class="del-item-btn" onclick="delItem('${c.id}','${item.id}')">🗑</button>
+    </div>
+  `).join('');
+
+  const calcHTML = hasData ? `
+    <div class="calc-grid">
+      <div class="calc-box"><div class="calc-lbl">مجموع القطع</div><div class="calc-val">${m.items.toFixed(2)} ₪</div></div>
+      <div class="calc-box"><div class="calc-lbl">العمولة (15%)</div><div class="calc-val">${m.comm.toFixed(2)} ₪</div></div>
+      <div class="calc-box total" style="background:${accent}18;border-color:${accent}30">
+        <div class="calc-lbl" style="color:${accent};font-weight:700">المطلوب من الزبونة كاملاً</div>
+        <div class="calc-val big" style="color:${accent}">${m.total.toFixed(2)} ₪</div>
+      </div>
+      <div class="calc-box"><div class="calc-lbl">العربون المطلوب (50%)</div><div class="calc-val">${m.deposit.toFixed(2)} ₪</div></div>
+      <div class="calc-box"><div class="calc-lbl">المتبقي عند التسليم</div><div class="calc-val">${m.remaining.toFixed(2)} ₪</div></div>
+    </div>
+  ` : '';
+
+  const depOpts = STATUS_OPTS.deposit.map(o => `<option value="${o}" ${c.depositStatus===o?'selected':''}>${o||'— اختاري الحالة —'}</option>`).join('');
+  const remOpts = STATUS_OPTS.remaining.map(o => `<option value="${o}" ${c.remainingStatus===o?'selected':''}>${o||'— اختاري الحالة —'}</option>`).join('');
+
+  return `
+    <div class="customer-card" id="card-${c.id}">
+      <div class="card-header" style="background:${accent}">
+        <span class="card-num">${idx+1}</span>
+        <input class="name-input" value="${escHtml(c.name)}" placeholder="اسم الزبونة..."
+          oninput="updateCustomerName('${c.id}',this.value)" dir="rtl" />
+        ${hasData ? `<span class="total-badge">${m.total.toFixed(2)} ₪</span>` : ''}
+        <button class="collapse-btn" onclick="toggleCollapse('${c.id}')">${c.collapsed?'▾':'▴'}</button>
+        <button class="del-btn" onclick="delCustomer('${c.id}')">✕</button>
+      </div>
+      <div class="card-body ${c.collapsed?'hidden':''}">
+        <div class="items-table">
+          <div class="items-head"><span>القطعة / الرابط</span><span style="text-align:center">السعر</span><span></span></div>
+          ${itemsHTML}
+        </div>
+        <button class="add-item-btn" style="color:${accent}" onclick="addItem('${c.id}')">
+          <span style="font-size:16px">+</span> إضافة قطعة أخرى
+        </button>
+        ${calcHTML}
+        <div class="status-grid">
+          <div>
+            <div class="status-lbl">حالة دفع العربون</div>
+            <select class="status-select" style="background-color:${statusColor(c.depositStatus)}"
+              onchange="updateStatus('${c.id}','deposit',this.value)">
+              ${depOpts}
+            </select>
+          </div>
+          <div>
+            <div class="status-lbl">حالة دفع المتبقي</div>
+            <select class="status-select" style="background-color:${statusColor(c.remainingStatus)}"
+              onchange="updateStatus('${c.id}','remaining',this.value)">
+              ${remOpts}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function escHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+  document.getElementById('customers-list').innerHTML =
+    state.customers.map((c, i) => renderCustomer(c, i)).join('');
+  updateStats();
+  updateFinance();
+}
+
+function updateStats() {
+  const n = state.customers.length;
+  const paid = state.customers.filter(c => c.depositStatus.startsWith('✅')).length;
+  const done = state.customers.filter(c => c.remainingStatus.startsWith('✅')).length;
+  document.getElementById('s-total').textContent = n;
+  document.getElementById('s-paid').textContent = `${paid}/${n}`;
+  document.getElementById('s-done').textContent = `${done}/${n}`;
+}
+
+function updateFinance() {
+  const shein = parseFloat(document.getElementById('f-shein').value) || 0;
+  const ship = parseFloat(document.getElementById('f-ship').value) || 0;
+  const batchTotal = state.customers.reduce((s, c) => s + calcCustomer(c).total, 0);
+  const net = batchTotal - (shein + ship);
+
+  document.getElementById('f-batch-total').textContent = batchTotal.toFixed(2) + ' ₪';
+
+  const netBox = document.getElementById('f-net-box');
+  const netLbl = document.getElementById('f-net-lbl');
+  const netVal = document.getElementById('f-net-val');
+
+  netBox.className = 'net-box ' + (net>=0?'positive':'negative');
+  netLbl.className = 'net-lbl ' + (net>=0?'positive':'negative');
+  netVal.className = 'net-val ' + (net>=0?'positive':'negative');
+  netVal.textContent = net.toFixed(2) + ' ₪';
+
+  // save finance state
+  state.shein = document.getElementById('f-shein').value;
+  state.ship = document.getElementById('f-ship').value;
+  scheduleSave();
+}
+
+// ─── ACTIONS ───
+function addCustomer() {
+  state.customers.push(newCustomer());
+  render();
+  scheduleSave();
+  // scroll to new card
+  setTimeout(() => {
+    const cards = document.querySelectorAll('.customer-card');
+    if (cards.length) cards[cards.length-1].scrollIntoView({behavior:'smooth', block:'start'});
+  }, 100);
+}
+
+function delCustomer(id) {
+  if (state.customers.length <= 1) return;
+  if (!confirm('حذف هذه الزبونة؟')) return;
+  state.customers = state.customers.filter(c => c.id !== id);
+  render(); scheduleSave();
+}
+
+function toggleCollapse(id) {
+  const c = state.customers.find(c => c.id === id);
+  if (c) { c.collapsed = !c.collapsed; render(); scheduleSave(); }
+}
+
+function updateCustomerName(id, val) {
+  const c = state.customers.find(c => c.id === id);
+  if (c) { c.name = val; updateStats(); scheduleSave(); }
+  // update header badge only
+  const card = document.getElementById('card-'+id);
+  if (card) {
+    const idx = state.customers.findIndex(c => c.id === id);
+    const m = calcCustomer(c);
+    const badgeEl = card.querySelector('.total-badge');
+    if (badgeEl && m.items > 0) badgeEl.textContent = m.total.toFixed(2) + ' ₪';
+  }
+}
+
+function updateItem(cid, iid, field, val) {
+  const c = state.customers.find(c => c.id === cid);
+  if (!c) return;
+  const item = c.items.find(i => i.id === iid);
+  if (item) { item[field] = val; }
+  // rerender just the calc section and totals
+  const m = calcCustomer(c);
+  const card = document.getElementById('card-'+cid);
+  if (!card) return;
+  // update total badge
+  const badge = card.querySelector('.total-badge');
+  if (badge) badge.textContent = m.total.toFixed(2) + ' ₪';
+  // rerender calc grid
+  const body = card.querySelector('.card-body');
+  if (body) {
+    let calcGrid = body.querySelector('.calc-grid');
+    const accent = COLORS[state.customers.findIndex(c=>c.id===cid) % COLORS.length];
+    if (m.items > 0) {
+      const calcHTML = `<div class="calc-grid">
+        <div class="calc-box"><div class="calc-lbl">مجموع القطع</div><div class="calc-val">${m.items.toFixed(2)} ₪</div></div>
+        <div class="calc-box"><div class="calc-lbl">العمولة (15%)</div><div class="calc-val">${m.comm.toFixed(2)} ₪</div></div>
+        <div class="calc-box total" style="background:${accent}18;border-color:${accent}30">
+          <div class="calc-lbl" style="color:${accent};font-weight:700">المطلوب من الزبونة كاملاً</div>
+          <div class="calc-val big" style="color:${accent}">${m.total.toFixed(2)} ₪</div>
+        </div>
+        <div class="calc-box"><div class="calc-lbl">العربون المطلوب (50%)</div><div class="calc-val">${m.deposit.toFixed(2)} ₪</div></div>
+        <div class="calc-box"><div class="calc-lbl">المتبقي عند التسليم</div><div class="calc-val">${m.remaining.toFixed(2)} ₪</div></div>
+      </div>`;
+      if (calcGrid) calcGrid.outerHTML = calcHTML;
+      else {
+        const statusGrid = body.querySelector('.status-grid');
+        if (statusGrid) statusGrid.insertAdjacentHTML('beforebegin', calcHTML);
+      }
+    }
+  }
+  updateFinance();
+  scheduleSave();
+}
+
+function addItem(cid) {
+  const c = state.customers.find(c => c.id === cid);
+  if (c) { c.items.push(newItem()); render(); scheduleSave(); }
+}
+
+function delItem(cid, iid) {
+  const c = state.customers.find(c => c.id === cid);
+  if (!c || c.items.length <= 1) return;
+  c.items = c.items.filter(i => i.id !== iid);
+  render(); scheduleSave();
+}
+
+function updateStatus(cid, type, val) {
+  const c = state.customers.find(c => c.id === cid);
+  if (!c) return;
+  if (type === 'deposit') c.depositStatus = val;
+  else c.remainingStatus = val;
+  // update select color
+  const card = document.getElementById('card-'+cid);
+  if (card) {
+    const selects = card.querySelectorAll('.status-select');
+    const sel = type==='deposit' ? selects[0] : selects[1];
+    if (sel) sel.style.backgroundColor = statusColor(val);
+  }
+  updateStats(); scheduleSave();
+}
+
+function resetAll() {
+  if (!confirm('هل أنتِ متأكدة من بدء دفعة جديدة؟ سيتم تصفير وحذف كافة البيانات الحالية.')) return;
+  state = { customers: [newCustomer()], shein: '', ship: '' };
+  document.getElementById('f-shein').value = '';
+  document.getElementById('f-ship').value = '';
+  render(); saveState();
+}
+
+// ─── PWA INSTALL ───
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    dismissBanner();
+  });
+}
+
+function dismissBanner() {
+  document.getElementById('install-banner').classList.remove('show');
+}
+
+window.addEventListener('appinstalled', dismissBanner);
+
+// ─── SERVICE WORKER (inline) ───
+const swCode = `
+const CACHE = 'batch-v1';
+const ASSETS = [self.location.href.replace('/sw.js','')];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+});
+`;
+
+if ('serviceWorker' in navigator) {
+  const swBlob = new Blob([swCode], {type:'application/javascript'});
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL, {scope: './'}).catch(() => {});
+}
+
+// ─── INIT ───
+(function init() {
+  const saved = loadState();
+  if (saved?.customers?.length) {
+    state.customers = saved.customers;
+    state.shein = saved.shein || '';
+    state.ship = saved.ship || '';
+  } else {
+    state.customers = [newCustomer()];
+  }
+  render();
+  document.getElementById('f-shein').value = state.shein;
+  document.getElementById('f-ship').value = state.ship;
+  updateFinance();
+})();
+</script>
+</body>
+</html>
